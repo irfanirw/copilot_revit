@@ -217,6 +217,13 @@ Settings are stored per-user at `%APPDATA%\RevAI\settings.json`.
 
 ---
 
+## 🛠️ Troubleshooting
+
+- **`CS0246`/`CS0518` errors mentioning `System` types (e.g. `Predefined type 'System.Object' is not defined`)**
+  This happens when the Roslyn compiler can't resolve core .NET runtime assemblies at runtime. Both `CodeCompiler` implementations (`RevAI` and `RevCode`) fall back to referencing `System.Private.CoreLib.dll` and related assemblies from the current runtime directory when `TRUSTED_PLATFORM_ASSEMBLIES` is unavailable. Rebuild and reinstall the plugin if you see this error on an older build.
+
+---
+
 ## 🤝 Contributing
 
 Contributions are welcome! Feel free to open issues or submit pull requests.
