@@ -46,3 +46,13 @@ C:\Users\iirwanuddin\OneDrive - Exyte\Documents\Exyte\04_RND\10_CopilotRevit\cop
 C:\Users\iirwanuddin\OneDrive - Exyte\Documents\Exyte\04_RND\10_CopilotRevit\copilot_revit\src\RevCode\obj\Debug\ref\RevCode.dll
 C:\Users\iirwanuddin\OneDrive - Exyte\Documents\Exyte\04_RND\10_CopilotRevit\copilot_revit\src\RevCode\obj\Debug\UI\CodeEditorPage.baml
 C:\Users\iirwanuddin\OneDrive - Exyte\Documents\Exyte\04_RND\10_CopilotRevit\copilot_revit\src\RevCode\obj\Debug\UI\CodeEditorPage.g.cs
+C:\Users\iirwanuddin\OneDrive - Exyte\Documents\Exyte\04_RND\10_CopilotRevit\copilot_revit\src\RevCode\bin\Debug\DefaultScripts\01_Selection_GetSelectedElements.cs
+C:\Users\iirwanuddin\OneDrive - Exyte\Documents\Exyte\04_RND\10_CopilotRevit\copilot_revit\src\RevCode\bin\Debug\DefaultScripts\02_Basic_GetDocumentInfo.cs
+C:\Users\iirwanuddin\OneDrive - Exyte\Documents\Exyte\04_RND\10_CopilotRevit\copilot_revit\src\RevCode\bin\Debug\DefaultScripts\03_Views_ListViews.cs
+C:\Users\iirwanuddin\OneDrive - Exyte\Documents\Exyte\04_RND\10_CopilotRevit\copilot_revit\src\RevCode\bin\Debug\DefaultScripts\04_Selection_SelectByCategory.cs
+C:\Users\iirwanuddin\OneDrive - Exyte\Documents\Exyte\04_RND\10_CopilotRevit\copilot_revit\src\RevCode\bin\Debug\DefaultScripts\05_Levels_ListLevels.cs
+C:\Users\iirwanuddin\OneDrive - Exyte\Documents\Exyte\04_RND\10_CopilotRevit\copilot_revit\src\RevCode\bin\Debug\DefaultScripts\06_Parameters_ListElementParameters.cs
+C:\Users\iirwanuddin\OneDrive - Exyte\Documents\Exyte\04_RND\10_CopilotRevit\copilot_revit\src\RevCode\bin\Debug\DefaultScripts\07_Views_ListSheets.cs
+C:\Users\iirwanuddin\OneDrive - Exyte\Documents\Exyte\04_RND\10_CopilotRevit\copilot_revit\src\RevCode\bin\Debug\DefaultScripts\08_Document_FindWarnings.cs
+C:\Users\iirwanuddin\OneDrive - Exyte\Documents\Exyte\04_RND\10_CopilotRevit\copilot_revit\src\RevCode\obj\Debug\UI\ScriptsGalleryWindow.baml
+C:\Users\iirwanuddin\OneDrive - Exyte\Documents\Exyte\04_RND\10_CopilotRevit\copilot_revit\src\RevCode\obj\Debug\UI\ScriptsGalleryWindow.g.cs

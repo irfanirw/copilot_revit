@@ -147,39 +147,74 @@ public class CodeCompiler
         return string.Join("\n", DefaultUsings) + "\n\n" + code;
     }
 
+    private static readonly string[] CoreRuntimeAssemblies =
+    [
+        "System.Private.CoreLib.dll",
+        "System.Runtime.dll",
+        "System.Console.dll",
+        "System.Linq.dll",
+        "System.Linq.Expressions.dll",
+        "System.Collections.dll",
+        "System.Collections.Concurrent.dll",
+        "System.Text.RegularExpressions.dll",
+        "netstandard.dll",
+        "mscorlib.dll",
+        "System.dll",
+    ];
+
     private static List<MetadataReference> GetMetadataReferences()
     {
         var references = new List<MetadataReference>();
+        var addedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        // 1) Trusted Platform Assemblies (.NET Core / .NET 5+ hosts)
         var trustedAssemblies = ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))?
             .Split(Path.PathSeparator) ?? [];
 
         foreach (var assemblyPath in trustedAssemblies)
         {
-            if (File.Exists(assemblyPath))
+            AddReference(references, addedPaths, assemblyPath);
+        }
+
+        // 2) Fallback: core runtime assemblies next to System.Private.CoreLib.
+        //    Required when TPA is unavailable (e.g. .NET Framework hosts) or incomplete,
+        //    otherwise compilation fails with CS0246/CS0518 for System.* types.
+        string? runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location);
+        if (!string.IsNullOrEmpty(runtimeDir))
+        {
+            foreach (var name in CoreRuntimeAssemblies)
             {
-                try
-                {
-                    references.Add(MetadataReference.CreateFromFile(assemblyPath));
-                }
-                catch
-                {
-                }
+                AddReference(references, addedPaths, Path.Combine(runtimeDir, name));
             }
         }
 
-        AddRevitAssemblyReference(references, typeof(Autodesk.Revit.DB.Document).Assembly);
-        AddRevitAssemblyReference(references, typeof(Autodesk.Revit.UI.UIApplication).Assembly);
+        // 3) Revit API assemblies
+        AddRevitAssemblyReference(references, addedPaths, typeof(Autodesk.Revit.DB.Document).Assembly);
+        AddRevitAssemblyReference(references, addedPaths, typeof(Autodesk.Revit.UI.UIApplication).Assembly);
 
         return references;
     }
 
-    private static void AddRevitAssemblyReference(List<MetadataReference> references, Assembly assembly)
+    private static void AddReference(List<MetadataReference> references, HashSet<string> addedPaths, string path)
     {
-        if (!string.IsNullOrEmpty(assembly.Location) && File.Exists(assembly.Location))
+        if (string.IsNullOrEmpty(path) || !File.Exists(path) || !addedPaths.Add(path))
         {
-            references.Add(MetadataReference.CreateFromFile(assembly.Location));
+            return;
         }
+
+        try
+        {
+            references.Add(MetadataReference.CreateFromFile(path));
+        }
+        catch
+        {
+            // Skip assemblies that can't be loaded
+        }
+    }
+
+    private static void AddRevitAssemblyReference(List<MetadataReference> references, HashSet<string> addedPaths, Assembly assembly)
+    {
+        AddReference(references, addedPaths, assembly.Location);
     }
 }
 
