@@ -34,6 +34,10 @@ public class AiService : IDisposable
     private string _ollamaEndpoint = "http://127.0.0.1:11434";
     private string _ollamaModel = "llama3";
 
+    // OpenRouter settings
+    private string _openRouterApiKey = string.Empty;
+    private string _openRouterModel = "openai/gpt-4o";
+
     private string _systemPrompt = string.Empty;
 
     private const string SystemPrompt = """
@@ -263,12 +267,20 @@ public class AiService : IDisposable
         _ollamaModel = model;
     }
 
+    public void ConfigureOpenRouter(string apiKey, string model = "openai/gpt-4o")
+    {
+        _provider = AiProvider.OpenRouter;
+        _openRouterApiKey = apiKey;
+        _openRouterModel = model;
+    }
+
     public bool IsConfigured => _provider switch
     {
         AiProvider.Copilot => !string.IsNullOrEmpty(_endpoint) && !string.IsNullOrEmpty(_deploymentName) && _credential != null,
         AiProvider.OpenAI => !string.IsNullOrEmpty(_openAiApiKey),
         AiProvider.Claude => !string.IsNullOrEmpty(_claudeApiKey),
         AiProvider.Ollama => !string.IsNullOrEmpty(_ollamaEndpoint) && !string.IsNullOrEmpty(_ollamaModel),
+        AiProvider.OpenRouter => !string.IsNullOrEmpty(_openRouterApiKey),
         _ => false
     };
 
@@ -298,6 +310,7 @@ public class AiService : IDisposable
                 AiProvider.OpenAI => await SendViaOpenAiAsync(),
                 AiProvider.Claude => await SendViaClaudeAsync(),
                 AiProvider.Ollama => await SendViaOllamaAsync(),
+                AiProvider.OpenRouter => await SendViaOpenRouterAsync(),
                 _ => new AiResponse("Unknown AI provider.", null)
             };
         }
@@ -410,6 +423,34 @@ public class AiService : IDisposable
 
         var result = JsonSerializer.Deserialize<OllamaChatResponse>(responseJson);
         var assistantMessage = result?.Message?.Content ?? "No response from Ollama.";
+
+        _conversationHistory.Add(new AiMessage("assistant", assistantMessage));
+        return new AiResponse(assistantMessage, ExtractCodeBlock(assistantMessage));
+    }
+
+    private async Task<AiResponse> SendViaOpenRouterAsync()
+    {
+        var messages = BuildOpenAiMessages();
+        var requestBody = new { model = _openRouterModel, messages, max_tokens = 4096, temperature = 0.2 };
+
+        var json = JsonSerializer.Serialize(requestBody);
+        var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, "https://openrouter.ai/api/v1/chat/completions");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _openRouterApiKey);
+        // Required by OpenRouter for attribution on their dashboard
+        request.Headers.Add("HTTP-Referer", "https://github.com/IrfanIrwanuddin/RevAI");
+        request.Headers.Add("X-Title", "RevAI");
+        request.Content = content;
+
+        var response = await _httpClient.SendAsync(request);
+        var responseJson = await response.Content.ReadAsStringAsync();
+
+        if (!response.IsSuccessStatusCode)
+            return new AiResponse($"OpenRouter API Error ({response.StatusCode}): {responseJson}", null);
+
+        var result = JsonSerializer.Deserialize<AzureOpenAiResponse>(responseJson);
+        var assistantMessage = result?.Choices?.FirstOrDefault()?.Message?.Content ?? "No response from AI.";
 
         _conversationHistory.Add(new AiMessage("assistant", assistantMessage));
         return new AiResponse(assistantMessage, ExtractCodeBlock(assistantMessage));

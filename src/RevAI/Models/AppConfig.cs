@@ -7,7 +7,8 @@ public enum AiProvider
     Copilot,
     OpenAI,
     Claude,
-    Ollama
+    Ollama,
+    OpenRouter
 }
 
 public class AppConfig
@@ -46,4 +47,11 @@ public class AppConfig
 
     [JsonPropertyName("ollamaModel")]
     public string OllamaModel { get; set; } = "llama3";
+
+    // OpenRouter settings
+    [JsonPropertyName("openRouterApiKey")]
+    public string OpenRouterApiKey { get; set; } = string.Empty;
+
+    [JsonPropertyName("openRouterModel")]
+    public string OpenRouterModel { get; set; } = "openai/gpt-4o";
 }

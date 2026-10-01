@@ -71,7 +71,8 @@ public partial class ChatPage : Page, IDockablePaneProvider, INotifyPropertyChan
             "\u2022 **M365 Copilot** (Azure OpenAI with SSO)\n" +
             "\u2022 **OpenAI ChatGPT** (API key)\n" +
             "\u2022 **Anthropic Claude** (API key)\n" +
-            "\u2022 **Ollama** (offline, local model)\n\n" +
+            "\u2022 **Ollama** (offline, local model)\n" +
+            "\u2022 **OpenRouter** (API key, many models)\n\n" +
             "Tell me what you want to do in natural language, and I'll generate and execute the Revit API code for you.\n\n" +
             "**Examples:**\n" +
             "\u2022 \"Count all walls in the model\"\n" +
@@ -232,6 +233,7 @@ public partial class ChatPage : Page, IDockablePaneProvider, INotifyPropertyChan
         OpenAiSettingsPanel.Visibility = selected == "OpenAI" ? Visibility.Visible : Visibility.Collapsed;
         ClaudeSettingsPanel.Visibility = selected == "Claude" ? Visibility.Visible : Visibility.Collapsed;
         OllamaSettingsPanel.Visibility = selected == "Ollama" ? Visibility.Visible : Visibility.Collapsed;
+        OpenRouterSettingsPanel.Visibility = selected == "OpenRouter" ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void SaveSettings_Click(object sender, RoutedEventArgs e)
@@ -301,6 +303,21 @@ public partial class ChatPage : Page, IDockablePaneProvider, INotifyPropertyChan
 
                 _aiService.ConfigureOllama(ollamaEndpoint, ollamaModel);
                 providerName = "Ollama (Offline)";
+                break;
+
+            case AiProvider.OpenRouter:
+                var openRouterKey = OpenRouterApiKeyBox.Password?.Trim() ?? "";
+                var openRouterModel = OpenRouterModelBox.Text?.Trim() ?? "openai/gpt-4o";
+
+                if (string.IsNullOrEmpty(openRouterKey))
+                {
+                    _messages.Add(new ChatMessage("system", "⚠️ OpenRouter API Key is required."));
+                    ScrollToBottom();
+                    return;
+                }
+
+                _aiService.ConfigureOpenRouter(openRouterKey, openRouterModel);
+                providerName = "OpenRouter";
                 break;
 
             default:
@@ -384,6 +401,10 @@ public partial class ChatPage : Page, IDockablePaneProvider, INotifyPropertyChan
                     OllamaEndpointBox.Text = string.IsNullOrEmpty(config.OllamaEndpoint) ? "http://127.0.0.1:11434" : config.OllamaEndpoint;
                     OllamaModelBox.Text = string.IsNullOrEmpty(config.OllamaModel) ? "llama3" : config.OllamaModel;
 
+                    // Load OpenRouter settings
+                    OpenRouterApiKeyBox.Password = config.OpenRouterApiKey;
+                    OpenRouterModelBox.Text = string.IsNullOrEmpty(config.OpenRouterModel) ? "openai/gpt-4o" : config.OpenRouterModel;
+
                     // Configure the active provider
                     switch (config.Provider)
                     {
@@ -401,6 +422,10 @@ public partial class ChatPage : Page, IDockablePaneProvider, INotifyPropertyChan
                             break;
                         case AiProvider.Ollama:
                             _aiService.ConfigureOllama(config.OllamaEndpoint, config.OllamaModel);
+                            break;
+                        case AiProvider.OpenRouter:
+                            if (!string.IsNullOrEmpty(config.OpenRouterApiKey))
+                                _aiService.ConfigureOpenRouter(config.OpenRouterApiKey, config.OpenRouterModel);
                             break;
                     }
                 }
@@ -434,6 +459,8 @@ public partial class ChatPage : Page, IDockablePaneProvider, INotifyPropertyChan
                 ClaudeModel = ClaudeModelBox.Text?.Trim() ?? "claude-sonnet-4-20250514",
                 OllamaEndpoint = OllamaEndpointBox.Text?.Trim() ?? "http://127.0.0.1:11434",
                 OllamaModel = OllamaModelBox.Text?.Trim() ?? "llama3",
+                OpenRouterApiKey = OpenRouterApiKeyBox.Password?.Trim() ?? "",
+                OpenRouterModel = OpenRouterModelBox.Text?.Trim() ?? "openai/gpt-4o",
             };
 
             var json = System.Text.Json.JsonSerializer.Serialize(config,

@@ -142,6 +142,7 @@
                     <ComboBoxItem Content="OpenAI ChatGPT" Tag="OpenAI"/>
                     <ComboBoxItem Content="Anthropic Claude" Tag="Claude"/>
                     <ComboBoxItem Content="Ollama (Offline)" Tag="Ollama"/>
+                    <ComboBoxItem Content="OpenRouter" Tag="OpenRouter"/>
                 </ComboBox>
 
                 <!-- Copilot (Azure OpenAI) Settings -->
@@ -239,6 +240,30 @@
                         <ComboBoxItem Content="qwen2.5-coder"/>
                         <ComboBoxItem Content="gemma3"/>
                         <ComboBoxItem Content="gemma4"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- OpenRouter Settings -->
+                <StackPanel x:Name="OpenRouterSettingsPanel" Visibility="Collapsed">
+                    <TextBlock Text="OpenRouter API Key:" Foreground="#BAC2DE" Margin="0,0,0,4"/>
+                    <PasswordBox x:Name="OpenRouterApiKeyBox" 
+                                 Background="#313244" Foreground="#CDD6F4"
+                                 BorderBrush="#45475A" Padding="8,6"
+                                 Margin="0,0,0,4"/>
+                    <TextBlock Text="Get your API key from openrouter.ai/keys" 
+                               FontSize="11" Foreground="#6C7086" Margin="0,0,0,12" TextWrapping="Wrap"/>
+
+                    <TextBlock Text="Model:" Foreground="#BAC2DE" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="OpenRouterModelBox"
+                              Background="#313244" Foreground="#CDD6F4"
+                              BorderBrush="#45475A" Padding="8,6"
+                              Margin="0,0,0,12"
+                              IsEditable="True" Text="openai/gpt-4o">
+                        <ComboBoxItem Content="openai/gpt-4o"/>
+                        <ComboBoxItem Content="anthropic/claude-sonnet-4"/>
+                        <ComboBoxItem Content="google/gemini-2.5-pro"/>
+                        <ComboBoxItem Content="deepseek/deepseek-chat"/>
+                        <ComboBoxItem Content="meta-llama/llama-3.3-70b-instruct"/>
                     </ComboBox>
                 </StackPanel>
 

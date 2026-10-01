@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Irfan Irwanuddin")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f6a32e90a45f838a7330c4aaf597ae3a934915d9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+47aaf7a0add7da1d73f8c9b710fb69329f33fad0")]
 [assembly: System.Reflection.AssemblyProductAttribute("RevAI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RevAI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
