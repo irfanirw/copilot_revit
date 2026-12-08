@@ -68,6 +68,7 @@ copilot_revit/
 ├── Install-RevAI-Remote.ps1       # Remote installer for RevAI
 ├── Install-RevCopilot-Remote.ps1  # Remote installer for RevCopilot
 ├── Install-All-Remote.ps1         # Unified remote install / uninstall flow
+├── Uninstall-All-Remote.ps1       # One-liner remote uninstaller (all plugins)
 ├── LICENSE                        # MIT License
 │
 └── src/
@@ -117,6 +118,22 @@ powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-We
 
 > Each script downloads the package from GitHub, runs the installer, and cleans up automatically.
 
+#### Uninstall (one-liner)
+
+Remove **RevAI** and **RevCopilot** in one step from **Command Prompt**. Nothing besides the script itself is downloaded, and no admin privileges are needed:
+
+```cmd
+powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/copilot_revit/main/Uninstall-All-Remote.ps1').Content))"
+```
+
+To remove only one plugin, add `-Plugin RevAI` or `-Plugin RevCopilot` after the closing `)` of `Create(...)`:
+
+```cmd
+powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/copilot_revit/main/Uninstall-All-Remote.ps1').Content)) -Plugin RevAI"
+```
+
+> Revit can stay open: new Revit windows stop loading the plugins immediately, and files still in use are deleted the next time you sign in to Windows. Your RevAI settings in `%APPDATA%\RevAI` are kept; delete that folder to remove them too.
+
 #### Installing while Revit is open
 
 You don't need to close Revit to install or update. The installer stages the new version in the background:
@@ -159,7 +176,9 @@ Each installer copies the built DLLs into a new versioned folder and points the 
 
 Because every install gets its own folder, the installer never has to overwrite DLLs that an open Revit session has locked. Revit can stay open; new Revit windows pick up the new version.
 
-### Uninstall
+### Uninstall (local)
+
+For the no-download one-liner, see [Uninstall (one-liner)](#uninstall-one-liner). From a local checkout:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File Install-RevAI.ps1 -Uninstall
