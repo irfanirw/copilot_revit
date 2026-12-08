@@ -1,10 +1,12 @@
-# RevAI & RevCode — AI-Powered Revit 2025 Automation Platform
+# RevAI & RevCopilot — AI-Powered Revit 2025 Automation Platform
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Revit 2025](https://img.shields.io/badge/Revit-2025-blue)](https://www.autodesk.com/products/revit/)
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0-purple)](https://dotnet.microsoft.com/)
 
-A dual-plugin solution for **Autodesk Revit 2025** that brings AI-powered code generation and a built-in C# code editor directly into the Revit environment. Automate BIM tasks using natural language or write code against the Revit API — all without leaving Revit.
+AI plugins for **Autodesk Revit 2025** that bring AI-powered code generation directly into the Revit environment. Automate BIM tasks using natural language — all without leaving Revit.
+
+> **Looking for RevCode (the C# code editor)?** It now lives in its own repository: **[irfanirw/RevCode](https://github.com/irfanirw/RevCode)**.
 
 ---
 
@@ -19,18 +21,9 @@ A dual-plugin solution for **Autodesk Revit 2025** that brings AI-powered code g
 - **Conversation context** — follow-up prompts understand previous messages
 - **Rich chat UI** — styled message bubbles, code blocks, bold text, and copy support
 
-### RevCode — Code Editor
-
-- **Built-in C# editor** — write and run Revit API code directly
-- **Immediate execution** — press **F5** to compile and run
-- **Line numbers & output panel** — track your position and see results in real time
-- **Flexible entry points** — use `GeneratedCommand.Execute`, any `Execute(UIApplication)`, or `Run(UIApplication)` method
-- **Template default scripts** — all sample scripts in `%APPDATA%\RevCode\Scripts` are treated as default reusable templates, not just a fixed three-file starter set
-- **Script gallery** — browse, load, run, and manage saved scripts from the Revit ribbon
-
 ### Shared
 
-- Both plugins live under one **"Code & Automations"** ribbon tab
+- The plugins live under one **"Code & Automations"** ribbon tab (shared with RevCode, if installed)
 - Runtime C# compilation via **Roslyn** (Microsoft.CodeAnalysis)
 - Thread-safe execution through Revit's `ExternalEvent` mechanism
 - Pin-to-top windows for multitasking
@@ -42,18 +35,16 @@ A dual-plugin solution for **Autodesk Revit 2025** that brings AI-powered code g
 
 ```
 Tab: "Code & Automations"
-├── Panel: "AI Assistant"
-│   └── Button: "RevAI"   → Chat Window
-└── Panel: "Code Editor"
-    └── Button: "RevCode"  → Code Editor Window
+└── Panel: "AI Assistant"
+    └── Button: "RevAI"   → Chat Window
 ```
 
-**Execution pipeline (both plugins):**
+**Execution pipeline:**
 
 ```
-User Input (chat message or editor code)
+User Input (chat message)
     ↓
-Code String (AI-generated or hand-written)
+Code String (AI-generated)
     ↓
 ExternalEvent → marshals to Revit main thread
     ↓
@@ -62,7 +53,7 @@ CodeCompiler.CompileAndExecute()
     ├─ Compiles to IL via Roslyn
     └─ Invokes GeneratedCommand.Execute(UIApplication)
     ↓
-Result String → displayed in Chat or Output Panel
+Result String → displayed in Chat
 ```
 
 ---
@@ -71,11 +62,10 @@ Result String → displayed in Chat or Output Panel
 
 ```
 copilot_revit/
-├── RevAI.sln                      # Visual Studio solution (2 projects)
+├── RevAI.sln                      # Visual Studio solution (RevAI, RevCopilot)
 ├── Install-RevAI.ps1              # No-admin installer / uninstaller
-├── Install-RevCode.ps1            # RevCode installer / uninstaller
+├── Install-RevCopilot.ps1         # RevCopilot installer / uninstaller
 ├── Install-RevAI-Remote.ps1       # Remote installer for RevAI
-├── Install-RevCode-Remote.ps1     # Remote installer for RevCode
 ├── Install-RevCopilot-Remote.ps1  # Remote installer for RevCopilot
 ├── Install-All-Remote.ps1         # Unified remote install / uninstall flow
 ├── LICENSE                        # MIT License
@@ -92,16 +82,7 @@ copilot_revit/
     │   ├── UI/                    # ChatWindow (WPF), Converters
     │   └── Resources/             # Icons
     │
-    └── RevCode/                   # Code editor plugin
-        ├── App.cs                 # Revit IExternalApplication entry point
-        ├── RevCode.csproj         # .NET 8.0, Roslyn
-        ├── RevCode.addin          # Revit add-in manifest
-        ├── DefaultScripts/        # Built-in template scripts copied to %APPDATA%\RevCode\Scripts
-        ├── Commands/              # ShowEditorCommand, gallery commands
-        ├── Core/                  # CodeExecutionHandler
-        ├── Services/              # CodeCompiler (flexible entry points)
-        ├── UI/                    # CodeEditorPage, ScriptsGalleryWindow
-        └── Resources/             # Icons
+    └── RevCopilot/                # Microsoft 365 Copilot plugin
 ```
 
 ---
@@ -123,7 +104,7 @@ powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-We
 & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/irfanirw/copilot_revit/main/Install-All-Remote.ps1').Content))
 ```
 
-> A menu will prompt you to choose: **RevCode**, **RevAI**, **RevCopilot**, or **All three**.
+> A menu will prompt you to choose: **RevAI**, **RevCopilot**, or **Both**. RevCode is installed from [its own repository](https://github.com/irfanirw/RevCode).
 
 ---
 
@@ -131,7 +112,6 @@ powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-We
 
 | Plugin | CMD one-liner |
 |---|---|
-| **RevCode** | `powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/copilot_revit/main/Install-RevCode-Remote.ps1').Content))"` |
 | **RevAI** | `powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/copilot_revit/main/Install-RevAI-Remote.ps1').Content))"` |
 | **RevCopilot** | `powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/copilot_revit/main/Install-RevCopilot-Remote.ps1').Content))"` |
 
@@ -166,41 +146,27 @@ dotnet build RevAI.sln -c Release
 Run the included PowerShell installer (no admin privileges needed):
 
 ```powershell
-# Right-click Install-RevCode.ps1 → "Run with PowerShell"
-# or:
-powershell -ExecutionPolicy Bypass -File Install-RevCode.ps1
+powershell -ExecutionPolicy Bypass -File Install-RevAI.ps1
+powershell -ExecutionPolicy Bypass -File Install-RevCopilot.ps1
 ```
 
-The installer copies the built DLLs into a new versioned folder and points the `.addin` manifest at it:
+Each installer copies the built DLLs into a new versioned folder and points the `.addin` manifest at it:
 
 ```
-%APPDATA%\Autodesk\Revit\Addins\2025\RevCode.addin                       ← manifest
-%APPDATA%\Autodesk\Revit\Addins\2025\RevCode\v1.0.0_<yyyyMMdd-HHmmss>\   ← plugin files
+%APPDATA%\Autodesk\Revit\Addins\2025\RevAI.addin                       ← manifest
+%APPDATA%\Autodesk\Revit\Addins\2025\RevAI\v<version>_<yyyyMMdd-HHmmss>\ ← plugin files
 ```
 
 Because every install gets its own folder, the installer never has to overwrite DLLs that an open Revit session has locked. Revit can stay open; new Revit windows pick up the new version.
 
-Default script templates are seeded into:
-
-```
-%APPDATA%\RevCode\Scripts\
-```
-
-This folder acts as the default template library, and the gallery loads all `.cs` files found there.
-
 ### Uninstall
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File Install-RevCode.ps1 -Uninstall
+powershell -ExecutionPolicy Bypass -File Install-RevAI.ps1 -Uninstall
+powershell -ExecutionPolicy Bypass -File Install-RevCopilot.ps1 -Uninstall
 ```
 
 If Revit is open, the manifest is removed straight away (new Revit windows won't load the plugin) and any files still in use are deleted the next time you sign in to Windows.
-
-Remote uninstall is also supported, but the switch must be passed to the downloaded script block rather than to `Invoke-Expression`:
-
-```powershell
-powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/copilot_revit/main/Install-RevCode-Remote.ps1').Content)) -Uninstall"
-```
 
 ---
 
@@ -225,15 +191,14 @@ Settings are stored per-user at `%APPDATA%\RevAI\settings.json`.
 |---|---|---|
 | **Enter** | RevAI chat | Send message |
 | **Shift + Enter** | RevAI chat | New line |
-| **F5** | RevCode editor | Run code |
-| **Ctrl + C / V / A** | Both | Copy / Paste / Select All |
+| **Ctrl + C / V / A** | RevAI chat | Copy / Paste / Select All |
 
 ---
 
 ## 🛠️ Troubleshooting
 
 - **`CS0246`/`CS0518` errors mentioning `System` types (e.g. `Predefined type 'System.Object' is not defined`)**
-  This happens when the Roslyn compiler can't resolve core .NET runtime assemblies at runtime. Both `CodeCompiler` implementations (`RevAI` and `RevCode`) fall back to referencing `System.Private.CoreLib.dll` and related assemblies from the current runtime directory when `TRUSTED_PLATFORM_ASSEMBLIES` is unavailable. Rebuild and reinstall the plugin if you see this error on an older build.
+  This happens when the Roslyn compiler can't resolve core .NET runtime assemblies at runtime. `CodeCompiler` falls back to referencing `System.Private.CoreLib.dll` and related assemblies from the current runtime directory when `TRUSTED_PLATFORM_ASSEMBLIES` is unavailable. Rebuild and reinstall the plugin if you see this error on an older build.
 
 ---
 
