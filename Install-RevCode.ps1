@@ -169,12 +169,19 @@ if (-not (Test-Path $scriptUserFolder)) {
 }
 
 if (Test-Path $defaultScriptDir) {
-    $existingFiles = Get-ChildItem -Path $scriptUserFolder -Filter '*.cs' -ErrorAction SilentlyContinue
-    if (-not $existingFiles -or $existingFiles.Count -eq 0) {
-        Copy-Item (Join-Path $defaultScriptDir '*.cs') -Destination $scriptUserFolder -Force
-        Write-Host "  [OK] Seeded default scripts to $scriptUserFolder" -ForegroundColor Green
+    # Copy any default scripts the user does not have yet; never overwrite existing files
+    $added = 0
+    foreach ($file in Get-ChildItem -Path $defaultScriptDir -Filter '*.cs' -File) {
+        $target = Join-Path $scriptUserFolder $file.Name
+        if (-not (Test-Path -LiteralPath $target)) {
+            Copy-Item -LiteralPath $file.FullName -Destination $target
+            $added++
+        }
+    }
+    if ($added -gt 0) {
+        Write-Host "  [OK] Added $added default script(s) to $scriptUserFolder" -ForegroundColor Green
     } else {
-        Write-Host "  [--] Existing user scripts preserved; default scripts were not overwritten" -ForegroundColor DarkGray
+        Write-Host "  [--] Default scripts already present; existing user scripts preserved" -ForegroundColor DarkGray
     }
 } else {
     Write-Host "  [--] Default scripts folder not found; gallery will start empty" -ForegroundColor DarkGray
