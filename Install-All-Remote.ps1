@@ -1,6 +1,7 @@
 # ============================================================
 #  RevAI Platform - Unified Remote Installer
-#  Installs or uninstalls RevCode, RevAI, and/or RevCopilot from GitHub.
+#  Installs or uninstalls RevAI and/or RevCopilot from GitHub.
+#  RevCode now lives in its own repository: https://github.com/irfanirw/RevCode
 #  Author: Irfan Irwanuddin
 # ============================================================
 #
@@ -30,7 +31,6 @@ $Branch    = 'main'
 
 # Map plugin name -> installer script path (relative to extracted repo root)
 $Plugins = [ordered]@{
-    'RevCode'    = 'RevCode_v1.0.0\Install-RevCode.ps1'
     'RevAI'      = 'Install-RevAI.ps1'
     'RevCopilot' = 'Install-RevCopilot.ps1'
 }
@@ -58,22 +58,22 @@ if (Get-Process -Name 'Revit' -ErrorAction SilentlyContinue) {
 # ---- Plugin selection menu ----
 Write-Host '  Select plugins to install:' -ForegroundColor White
 Write-Host ''
-Write-Host '    [1]  RevCode    - C# Code Editor for Revit' -ForegroundColor White
-Write-Host '    [2]  RevAI      - AI Assistant (multi-provider)' -ForegroundColor White
-Write-Host '    [3]  RevCopilot - Microsoft 365 Copilot integration' -ForegroundColor White
-Write-Host '    [4]  All        - Install all three plugins' -ForegroundColor White
+Write-Host '    [1]  RevAI      - AI Assistant (multi-provider)' -ForegroundColor White
+Write-Host '    [2]  RevCopilot - Microsoft 365 Copilot integration' -ForegroundColor White
+Write-Host '    [3]  Both       - Install both plugins' -ForegroundColor White
+Write-Host ''
+Write-Host '  (RevCode is installed separately: github.com/irfanirw/RevCode)' -ForegroundColor DarkGray
 Write-Host ''
 
-$choice = Read-Host '  Enter your choice (1/2/3/4)'
+$choice = Read-Host '  Enter your choice (1/2/3)'
 Write-Host ''
 
 $ToInstall = switch ($choice.Trim()) {
-    '1' { @('RevCode') }
-    '2' { @('RevAI') }
-    '3' { @('RevCopilot') }
-    '4' { @('RevCode', 'RevAI', 'RevCopilot') }
+    '1' { @('RevAI') }
+    '2' { @('RevCopilot') }
+    '3' { @('RevAI', 'RevCopilot') }
     default {
-        Write-Host '  [!] Invalid choice. Please run the script again and enter 1, 2, 3, or 4.' -ForegroundColor Yellow
+        Write-Host '  [!] Invalid choice. Please run the script again and enter 1, 2, or 3.' -ForegroundColor Yellow
         Write-Host ''
         Read-Host '  Press Enter to exit'
         exit 1
