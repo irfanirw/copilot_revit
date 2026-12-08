@@ -10,6 +10,9 @@
 #  One-liner usage (Command Prompt / any terminal):
 #    powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/copilot_revit/main/Install-RevCode-Remote.ps1').Content))"
 #
+#  Revit can stay open while this runs. Open Revit windows keep the version
+#  they loaded; any Revit window opened afterwards loads the new version.
+#
 #  To uninstall remotely, pass -Uninstall to the scriptblock invocation:
 #    powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/copilot_revit/main/Install-RevCode-Remote.ps1').Content)) -Uninstall"
 #
@@ -39,26 +42,8 @@ Write-Host "    github.com/$RepoOwner/$RepoName"      -ForegroundColor Cyan
 Write-Host "  ======================================" -ForegroundColor Cyan
 Write-Host ""
 
-# ---- Check Revit is not running ----
-$revit = Get-Process -Name "Revit" -ErrorAction SilentlyContinue |
-    Where-Object { $_.MainWindowHandle -ne 0 -or $_.MainWindowTitle }
-
-if ($revit) {
-    for ($i = 0; $i -lt 20; $i++) {
-        Start-Sleep -Seconds 1
-        $revit = Get-Process -Name "Revit" -ErrorAction SilentlyContinue |
-            Where-Object { $_.MainWindowHandle -ne 0 -or $_.MainWindowTitle }
-        if (-not $revit) { break }
-    }
-}
-
-if ($revit) {
-    Write-Host "  [!] Revit is currently running or has not fully closed yet." -ForegroundColor Yellow
-    Write-Host "      Please close Revit and try again." -ForegroundColor Yellow
-    Write-Host ""
-    Read-Host "  Press Enter to exit"
-    exit 1
-}
+# Revit can stay open: the installer stages the new version and Revit
+# windows opened afterwards load it (see the installer for details).
 
 # ---- Prepare temp directory ----
 $TempDir = Join-Path $env:TEMP "RevCode_Install_$(Get-Random)"
