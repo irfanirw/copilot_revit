@@ -12,6 +12,9 @@
 #
 #  To uninstall remotely: use the same script and pass -Uninstall.
 #
+#  Revit can stay open while this runs. Open Revit windows keep the version
+#  they loaded; any Revit window opened afterwards loads the new version.
+#
 # ============================================================
 
 param(
@@ -32,29 +35,6 @@ $Plugins = [ordered]@{
     'RevCopilot' = 'Install-RevCopilot.ps1'
 }
 
-function Test-RevitNotRunning {
-    $revit = Get-Process -Name 'Revit' -ErrorAction SilentlyContinue
-    if (-not $revit) {
-        return $true
-    }
-
-    $active = $revit | Where-Object { $_.MainWindowHandle -ne 0 -or $_.MainWindowTitle }
-    if (-not $active) {
-        return $true
-    }
-
-    for ($i = 0; $i -lt 20; $i++) {
-        Start-Sleep -Seconds 1
-        $revit = Get-Process -Name 'Revit' -ErrorAction SilentlyContinue
-        $active = $revit | Where-Object { $_.MainWindowHandle -ne 0 -or $_.MainWindowTitle }
-        if (-not $active) {
-            return $true
-        }
-    }
-
-    return $false
-}
-
 # ---- Banner ----
 Write-Host ''
 Write-Host '  ============================================' -ForegroundColor Cyan
@@ -63,17 +43,16 @@ if ($Uninstall) {
 } else {
     Write-Host '    RevAI Platform - Remote Installer' -ForegroundColor Cyan
 }
-Write-Host '    github.com/$RepoOwner/$RepoName' -ForegroundColor Cyan
+Write-Host "    github.com/$RepoOwner/$RepoName" -ForegroundColor Cyan
 Write-Host '  ============================================' -ForegroundColor Cyan
 Write-Host ''
 
-# ---- Check Revit is not running ----
-if (-not (Test-RevitNotRunning)) {
-    Write-Host '  [!] Revit is currently running or has not fully closed yet.' -ForegroundColor Yellow
-    Write-Host '      Please close Revit and try again.' -ForegroundColor Yellow
+# Revit can stay open: each installer stages the new version, and Revit
+# windows opened afterwards load it.
+if (Get-Process -Name 'Revit' -ErrorAction SilentlyContinue) {
+    Write-Host '  [i] Revit is running. You can keep working: open sessions keep their' -ForegroundColor Yellow
+    Write-Host '      current version, and new Revit windows will load the update.' -ForegroundColor Yellow
     Write-Host ''
-    Read-Host '  Press Enter to exit'
-    exit 1
 }
 
 # ---- Plugin selection menu ----
@@ -173,8 +152,13 @@ try {
     Write-Host '  ============================================' -ForegroundColor Green
     Write-Host ''
     if (-not $Uninstall) {
-        Write-Host '  Launch Revit 2025 — plugins appear under the' -ForegroundColor White
-        Write-Host "  'Code & Automations' ribbon tab." -ForegroundColor White
+        if (Get-Process -Name 'Revit' -ErrorAction SilentlyContinue) {
+            Write-Host '  Open a new Revit 2025 window to load the plugins.' -ForegroundColor White
+            Write-Host '  Revit windows that were already open keep their previous version.' -ForegroundColor White
+        } else {
+            Write-Host '  Launch Revit 2025 to load the plugins.' -ForegroundColor White
+        }
+        Write-Host "  They appear under the 'Code & Automations' ribbon tab." -ForegroundColor White
         Write-Host ''
     }
 }

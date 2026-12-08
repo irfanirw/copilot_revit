@@ -12,7 +12,9 @@ REQUIREMENTS
 
 INSTALLATION
 ------------
-1. Close Revit if it is currently running.
+1. Revit can stay open. Sessions that are already open keep their
+   current version; Revit windows opened after the install load the
+   new one.
 
 2. Right-click "Install-RevCode.ps1" and select "Run with PowerShell".
 
@@ -21,8 +23,9 @@ INSTALLATION
 
 3. Follow the on-screen prompts to confirm installation.
 
-4. Launch Revit 2025. RevCode will appear under the
-   "Code & Automations" tab in the ribbon.
+4. Launch Revit 2025 (or open a new Revit window if Revit is already
+   running). RevCode will appear under the "Code & Automations" tab
+   in the ribbon.
 
 SILENT INSTALLATION
 -------------------
@@ -34,11 +37,18 @@ UNINSTALLATION
 To remove RevCode from Revit:
   powershell -ExecutionPolicy Bypass -File Install-RevCode.ps1 -Uninstall
 
+If Revit is open, new Revit windows stop loading RevCode immediately,
+and files still in use are deleted the next time you sign in to Windows.
+
 INSTALL LOCATION
 ----------------
 Files are installed to:
-  %APPDATA%\Autodesk\Revit\Addins\2025\RevCode\
+  %APPDATA%\Autodesk\Revit\Addins\2025\RevCode\v1.0.0_<timestamp>\
   %APPDATA%\Autodesk\Revit\Addins\2025\RevCode.addin
+
+Each install goes into its own versioned folder, so updating never has
+to overwrite files that an open Revit session is using. Older versions
+are removed automatically once no Revit session is using them.
 
 TROUBLESHOOTING
 ---------------
@@ -52,7 +62,8 @@ TROUBLESHOOTING
 - Plugin does not appear in Revit:
   Verify that RevCode.addin exists in:
     %APPDATA%\Autodesk\Revit\Addins\2025\
-  and that RevCode.dll exists in:
+  and that the <Assembly> path inside it points to an existing
+  RevCode.dll under:
     %APPDATA%\Autodesk\Revit\Addins\2025\RevCode\
 
 PACKAGE CONTENTS

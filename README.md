@@ -137,6 +137,14 @@ powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-We
 
 > Each script downloads the package from GitHub, runs the installer, and cleans up automatically.
 
+#### Installing while Revit is open
+
+You don't need to close Revit to install or update. The installer stages the new version in the background:
+
+- Revit windows that are already open keep the version they loaded.
+- Any Revit window you open after the install finishes loads the new version.
+- Older versions are deleted automatically once no Revit session is using them (on the next install or update).
+
 ---
 
 ### Prerequisites (for building from source)
@@ -163,11 +171,14 @@ Run the included PowerShell installer (no admin privileges needed):
 powershell -ExecutionPolicy Bypass -File Install-RevCode.ps1
 ```
 
-The installer copies the built DLLs and `.addin` manifests into:
+The installer copies the built DLLs into a new versioned folder and points the `.addin` manifest at it:
 
 ```
-%APPDATA%\Autodesk\Revit\Addins\2025\
+%APPDATA%\Autodesk\Revit\Addins\2025\RevCode.addin                       ← manifest
+%APPDATA%\Autodesk\Revit\Addins\2025\RevCode\v1.0.0_<yyyyMMdd-HHmmss>\   ← plugin files
 ```
+
+Because every install gets its own folder, the installer never has to overwrite DLLs that an open Revit session has locked. Revit can stay open; new Revit windows pick up the new version.
 
 Default script templates are seeded into:
 
@@ -182,6 +193,8 @@ This folder acts as the default template library, and the gallery loads all `.cs
 ```powershell
 powershell -ExecutionPolicy Bypass -File Install-RevCode.ps1 -Uninstall
 ```
+
+If Revit is open, the manifest is removed straight away (new Revit windows won't load the plugin) and any files still in use are deleted the next time you sign in to Windows.
 
 Remote uninstall is also supported, but the switch must be passed to the downloaded script block rather than to `Invoke-Expression`:
 
